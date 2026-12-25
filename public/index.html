@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双人通勤最优解 —— 多目标租房/买房空间博弈 AI 助手 | 高德 V2 图师创新应用</title>
+  <link rel="stylesheet" href="/vendor/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 顶部全局导航栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🧭</div>
+      <div>
+        <div class="brand-title">
+          双人通勤最优解
+          <span class="badge-accent">高德 MCP × 千舆空间智能</span>
+        </div>
+        <div class="brand-sub">多目标租房/买房纳什均衡空间博弈 AI 助手 · 实时路网等时圈交集与生活圈排雷沙盘</div>
+      </div>
+    </div>
+
+    <!-- 经典跨区痛点一键体验预设 -->
+    <div class="preset-bar">
+      <span class="preset-label">经典场景体验：</span>
+      <button class="preset-btn active" data-preset="shanghai">上海 · 漕河泾 × 陆家嘴</button>
+      <button class="preset-btn" data-preset="beijing">北京 · 中关村 × 国贸CBD</button>
+      <button class="preset-btn" data-preset="hangzhou">杭州 · 未来科技城 × 滨江</button>
+      <button class="preset-btn" data-preset="shenzhen">深圳 · 南山科技园 × 福田</button>
+    </div>
+
+    <div class="status-group">
+      <span id="mcpStatusBadge" class="status-pill ok">🟢 高德 MCP 就绪</span>
+      <span id="llmStatusBadge" class="status-pill ok">🟢 百炼 Qwen-Plus</span>
+      <button id="openTelemetryBtn" class="btn-ghost" title="查看真实高德MCP与OpenAPI调用流水">
+        📡 能力监控台 <span id="telemetryCount" class="count-dot">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 三栏式空间智能驾驶舱 -->
+  <main class="cockpit">
+    <!-- 左栏：双人画像输入 + 百炼 AI 多轮自然语言博弈 -->
+    <aside class="panel panel-left">
+      <div class="section-card">
+        <div class="card-header">
+          <h2>① 双人通勤空间约束</h2>
+          <div class="city-box">
+            <label for="cityInput">城市</label>
+            <input id="cityInput" type="text" value="上海" placeholder="如：上海" />
+          </div>
+        </div>
+
+        <!-- 角色 A -->
+        <div class="person-card person-a">
+          <div class="person-header">
+            <span class="dot dot-blue"></span>
+            <input id="labelAInput" class="role-name-input" value="TA (女友/伴侣)" />
+            <div class="mode-pills" data-target="modeA">
+              <button class="mode-pill active" data-mode="transit">🚇 地铁</button>
+              <button class="mode-pill" data-mode="driving">🚗 驾车</button>
+              <button class="mode-pill" data-mode="bicycling">🚲 骑行</button>
+            </div>
+          </div>
+          <div class="autocomplete-wrap">
+            <input id="placeAInput" class="place-input" type="text" value="腾讯大厦(漕河泾)" placeholder="输入TA的公司/写字楼/地铁站" autocomplete="off" />
+            <div id="tipsA" class="tips-dropdown hidden"></div>
+          </div>
+        </div>
+
+        <!-- 角色 B -->
+        <div class="person-card person-b">
+          <div class="person-header">
+            <span class="dot dot-orange"></span>
+            <input id="labelBInput" class="role-name-input" value="我" />
+            <div class="mode-pills" data-target="modeB">
+              <button class="mode-pill active" data-mode="transit">🚇 地铁</button>
+              <button class="mode-pill" data-mode="driving">🚗 驾车</button>
+              <button class="mode-pill" data-mode="bicycling">🚲 骑行</button>
+            </div>
+          </div>
+          <div class="autocomplete-wrap">
+            <input id="placeBInput" class="place-input" type="text" value="上海中心大厦(陆家嘴)" placeholder="输入我的公司/写字楼/地铁站" autocomplete="off" />
+            <div id="tipsB" class="tips-dropdown hidden"></div>
+          </div>
+        </div>
+
+        <!-- 最大容忍时长 -->
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>单程容忍上限</span>
+            <strong id="maxMinDisplay">40 分钟</strong>
+          </div>
+          <input id="maxMinSlider" type="range" min="25" max="65" step="5" value="40" />
+        </div>
+
+        <button id="solveBtn" class="btn-primary">
+          ⚡ 求解双人等时交集 &amp; 最优小区
+        </button>
+      </div>
+
+      <!-- AI 多轮自然语言空间博弈舱 -->
+      <div class="section-card ai-card">
+        <div class="card-header">
+          <h2>② AI 自然语言动态博弈</h2>
+          <span class="mini-tag">百炼 Qwen-Plus 驱动</span>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="prompt-chip" data-prompt="她睡眠浅怕吵，把紧挨高架和主干道180米内的小区降权排雷">
+            🔇 怕吵！避开高架180m噪音小区
+          </button>
+          <button class="prompt-chip" data-prompt="如果我改成开车上班、可以多开10分钟照顾她，尽量让她坐地铁少换乘、离地铁口近呢？">
+            🚗 我改开车多担10分钟+她少换乘
+          </button>
+          <button class="prompt-chip" data-prompt="下班想顺路买菜和撸铁跑步，把周边生鲜超市和健身房公园的权重拉满！">
+            🛒 生鲜买菜+健身公园权重拉满
+          </button>
+        </div>
+
+        <div id="chatHistory" class="chat-history">
+          <div class="chat-msg ai">
+            <div class="msg-role">🤖 空间博弈 AI 顾问</div>
+            <div class="msg-text">
+              正在准备双人等时圈与千舆生活圈评估……你可以直接用大白话跟我提条件，例如<strong>“谁愿意多坐几站”、“怕高架噪音”、“必须近地铁/有盒马健身房”</strong>，我会实时调整纳什均衡模型并重绘地图！
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-bar">
+          <input id="chatInput" type="text" placeholder="输入博弈条件，如：我开车她坐地铁，避开高架吵闹小区..." />
+          <button id="sendChatBtn" class="btn-send">博弈推演</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中栏：高德真坐标空间可视化主沙盘 -->
+    <section class="map-stage">
+      <div id="map" class="map-canvas"></div>
+
+      <!-- 左上悬浮图层开关 -->
+      <div class="map-overlay-controls">
+        <label class="layer-toggle">
+          <input type="checkbox" id="toggleIsochrone" checked />
+          <span>🟢 等时圈与黄金交集带</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="toggleRoutes" checked />
+          <span>〰️ 双人真实通勤轨迹</span>
+        </label>
+        <label class="layer-toggle">
+          <input type="checkbox" id="toggleQianyuGrid" />
+          <span>🔥 千舆客流×车流活力网格</span>
+        </label>
+        <div class="basemap-switch">
+          <button class="bm-btn active" data-style="dark">🌙 暗夜</button>
+          <button class="bm-btn" data-style="light">☀️ 标准</button>
+          <button class="bm-btn" data-style="sat">🛰️ 卫星</button>
+        </div>
+      </div>
+
+      <!-- 右上地图图例 -->
+      <div class="map-legend">
+        <div class="legend-item"><span class="lg-swatch blue"></span><span id="legendLabelA">TA的可达等时圈</span></div>
+        <div class="legend-item"><span class="lg-swatch orange"></span><span id="legendLabelB">我的可达等时圈</span></div>
+        <div class="legend-item"><span class="lg-swatch green"></span><span>双人黄金交集居住带</span></div>
+      </div>
+
+      <!-- 加载遮罩 -->
+      <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div id="loadingText" class="loading-text">正在调用高德 MCP + 路网矩阵与千舆底数求解最优交集...</div>
+      </div>
+
+      <!-- 底部空间态势 HUD 指标栏 -->
+      <div class="map-hud">
+        <div class="hud-metric">
+          <span class="hud-label">双人办公跨度</span>
+          <strong id="hudDist">-- km</strong>
+        </div>
+        <div class="hud-divider"></div>
+        <div class="hud-metric">
+          <span class="hud-label">黄金交集面积</span>
+          <strong id="hudArea" class="text-emerald">-- km²</strong>
+        </div>
+        <div class="hud-divider"></div>
+        <div class="hud-metric">
+          <span class="hud-label">走廊实时畅通率</span>
+          <strong id="hudTraffic">--%</strong>
+        </div>
+        <div class="hud-divider"></div>
+        <div class="hud-metric wide">
+          <span class="hud-label">高德看房气象</span>
+          <strong id="hudWeather">加载中...</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏：纳什均衡五维雷达看板 + 权重微调沙盘 + Top候选小区与高德App联动 -->
+    <aside class="panel panel-right">
+      <!-- 五维雷达 + What-if 调参折叠面板 -->
+      <div class="section-card compact">
+        <div class="card-header">
+          <h2>③ 纳什空间博弈五维评估</h2>
+          <button id="toggleSlidersBtn" class="btn-mini">🎛️ 手动调权沙盘</button>
+        </div>
+
+        <div id="radarChart" class="radar-box"></div>
+
+        <!-- 手动 What-if 权重实时滑块沙盘 -->
+        <div id="weightSandbox" class="weight-sandbox hidden">
+          <div class="sandbox-tip">拖动滑块毫秒级重算纳什均衡得分并重排小区：</div>
+          <div class="w-row">
+            <span>⚡ 通勤效率 <b id="valW_eff">35</b>%</span>
+            <input type="range" class="w-slider" data-w="efficiency" min="5" max="60" value="35" />
+          </div>
+          <div class="w-row">
+            <span>⚖️ 双人公平度 <b id="valW_fair">25</b>%</span>
+            <input type="range" class="w-slider" data-w="fairness" min="5" max="55" value="25" />
+          </div>
+          <div class="w-row">
+            <span>🛒 15min生活圈 <b id="valW_life">20</b>%</span>
+            <input type="range" class="w-slider" data-w="life" min="5" max="55" value="20" />
+          </div>
+          <div class="w-row">
+            <span>🔇 安静避高架 <b id="valW_quiet">10</b>%</span>
+            <input type="range" class="w-slider" data-w="quiet" min="0" max="50" value="10" />
+          </div>
+          <div class="w-row">
+            <span>🚦 千舆抗拥堵 <b id="valW_traffic">10</b>%</span>
+            <input type="range" class="w-slider" data-w="traffic" min="0" max="40" value="10" />
+          </div>
+          <div class="w-row">
+            <span>💞 偏向谁：<b id="valBias">绝对均衡</b></span>
+            <input type="range" id="biasSlider" min="-30" max="30" step="5" value="0" />
+          </div>
+          <label class="overpass-check">
+            <input type="checkbox" id="avoidOverpassCheck" />
+            <span>开启 180m 高架/快速路噪音强排雷扣分</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 候选小区排行榜 -->
+      <div class="section-card rank-section">
+        <div class="card-header">
+          <h2>④ 最优交集小区推荐榜</h2>
+          <button id="openAmapModalBtn" class="btn-amap-app" title="高德MCP原生生成专属看房地图">
+            📱 导入高德App看房
+          </button>
+        </div>
+        <div id="candidateList" class="candidate-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 高德 MCP 专属个人地图扫码 & 一键打车弹窗 -->
+  <div id="amapAppModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📱 高德 MCP 原生联动 · 一键实地看房</h3>
+        <button id="closeAmapModalBtn" class="btn-close">✕</button>
+      </div>
+      <p class="modal-desc">
+        已通过高德官方 MCP 工具 <code>maps_schema_personal_map</code> 将 <strong>Top 3 最优小区 + 双人公司坐标</strong> 打包生成高德专属看房地图：
+      </p>
+      <div class="qr-container">
+        <div id="qrcodeBox" class="qr-box"></div>
+        <div class="qr-actions">
+          <div class="qr-tip">使用手机高德地图 / 浏览器扫码，直接打开专属看房行程单</div>
+          <a id="personalMapLink" href="#" target="_blank" class="btn-primary small-link">🔗 直接唤起高德个人看房地图</a>
+          <a id="taxiLink" href="#" target="_blank" class="btn-ghost small-link">🚕 高德一键打车前往冠军小区看房</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 高德 MCP + OpenAPI + 千舆 实时能力调用监控抽屉 -->
+  <div id="telemetryModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3>📡 高德开放平台 MCP / OpenAPI / 千舆底数 实时调用监控台</h3>
+        <button id="closeTelemetryBtn" class="btn-close">✕</button>
+      </div>
+      <div class="capability-badges" id="mcpToolsList"></div>
+      <div class="telemetry-table-wrap">
+        <table class="telemetry-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>调用协议层</th>
+              <th>高德能力接口 / 工具</th>
+              <th>耗时</th>
+              <th>状态</th>
+              <th>业务用途摘要</th>
+            </tr>
+          </thead>
+          <tbody id="telemetryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/leaflet.js"></script>
+  <script src="/vendor/turf.min.js"></script>
+  <script src="/vendor/echarts.min.js"></script>
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

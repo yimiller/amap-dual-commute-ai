@@ -1,0 +1,22 @@
+{
+  "name": "amap-dual-commute-ai",
+  "version": "1.0.0",
+  "description": "双人通勤最优解——基于高德MCP+开放平台API+千舆空间底数的多目标租房/买房空间博弈AI助手（高德V2图师参赛作品）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "amap",
+    "mcp",
+    "qianyu",
+    "spatial-ai",
+    "bailian",
+    "commute-optimization"
+  ],
+  "license": "MIT"
+}

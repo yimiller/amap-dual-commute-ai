@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>形式B_作品方案文档</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #1e293b; line-height: 1.68; max-width: 820px; margin: 0 auto; font-size: 13px; }
+  h1 { font-size: 20px; color: #0f172a; text-align: center; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: #2563eb; font-weight: 700; font-size: 13.5px; margin-bottom: 18px; }
+  h2 { font-size: 15.5px; color: #0f172a; border-left: 4px solid #2563eb; padding: 5px 10px; margin-top: 20px; background: #f1f5f9; }
+  h3 { font-size: 13.8px; color: #1d4ed8; margin-top: 13px; margin-bottom: 5px; }
+  p, li { margin: 5px 0; text-align: justify; }
+  ul { padding-left: 20px; }
+  code { background: #eff6ff; color: #1d4ed8; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; }
+  .formula { background: #f8fafc; border: 1px dashed #94a3b8; padding: 8px 12px; border-radius: 6px; font-family: Consolas, serif; font-size: 12px; text-align: center; margin: 8px 0; }
+  hr { border: none; border-top: 1px solid #cbd5e1; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11.5px; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; color: #1e3a8a; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>《“双人通勤最优解”——多目标租房/买房空间博弈 AI 助手》</h1>
+<div class="subtitle">高德开放平台 V2 图师（形式 B：使用高德 AI 能力的应用）作品方案文档</div>
+
+<hr/>
+
+<h2>(1) 选题背景：业务背景与选题原因</h2>
+
+<h3>1.1 真实高频的城市居住痛点：单点找房易，双人空间折中极难</h3>
+<p>在一线与新一线城市（如上海、北京、杭州、深圳），双职工夫妻、情侣伴侣以及合租室友普遍面临<strong>“异向跨区通勤”</strong>的居住选址难题。例如在上海，一方在浦西徐汇<strong>漕河泾开发区</strong>从事互联网研发，另一方在浦东<strong>陆家嘴金融城</strong>从事金融工作，两地直线跨度超 12 公里且隔黄浦江相望；在北京，一方在西北<strong>中关村软件园</strong>、另一方在东三环<strong>国贸 CBD</strong>。</p>
+
+<p>然而，当前主流房产信息平台（如贝壳、自如、安居客等）的找房交互仍停留在<strong>“单点检索”</strong>或<strong>“按行政区/单一地铁线筛选”</strong>的传统范式，存在三大核心断层：</p>
+<ul>
+<li><strong>缺乏异构交通双等时圈求交能力</strong>：传统工具无法同时处理“一人坐地铁、一人开车（或骑行）”的异构交通可达圈空间叠加，用户只能在地图上凭肉眼猜测中间点，忽略了跨江大桥、换乘枢纽、单行道与早晚高峰拥堵造成的真实路网非对称变形。</li>
+<li><strong>忽视“伪平均陷阱”与双人博弈公平性</strong>：若仅按两人通勤总时长最短筛选，极易出现“一方通勤 8 分钟、另一方通勤 56 分钟（平均 32 分钟）”的失衡方案，导致一方长期通勤幸福感崩塌；真实生活中往往还伴随动态协商（如“男方自驾愿意多开 10 分钟，换取女方地铁零换乘且少走夜路”）。</li>
+<li><strong>微观居住排雷与宏观板块活力割裂</strong>：选出通勤折中点后，用户还需逐一核查“500 米内是否有生鲜菜场与健身房”、“是否紧贴内环高架/立交匝道存在严重车流噪音”、“早晚高峰出小区周边路网是否常年拥堵”。人工逐个小区在地图软件与找房软件间来回切换比对，耗时数天仍难以得出全局最优解。</li>
+</ul>
+
+<h3>1.2 选题原因：高德 MCP + 开放平台 API + 千舆空间底数的天然试金石</h3>
+<p>上述问题本质上是一个典型的<strong>“多目标空间运筹与纳什均衡博弈问题”</strong>，恰恰唯有依托<strong>高德开放平台 AI 能力（高德官方 MCP Server + Web 服务 API）</strong>结合<strong>高德千舆平台多维空间资产（POI、道路、商圈客流活力、高峰车流态势）</strong>，再融合大语言模型（阿里云百炼 Qwen-Plus）的自然语言意图编译能力，才能将原本需要专业 GIS 分析师耗时半天完成的空间叠图与选址评分，压缩为普通用户<strong>“一句话动态推演、3 秒出图”</strong>的智能交互体验。因此我们选择该场景打造一款真正好用的 AI 原生空间决策应用。</p>
+
+<hr/>
+
+<h2>(2) 项目介绍：作品目标与架构说明</h2>
+
+<h3>2.1 作品目标</h3>
+<p>本项目构建了<strong>《“双人通勤最优解”——多目标租房/买房空间博弈 AI 助手》</strong>，实现三大核心目标：</p>
+<ul>
+<li><strong>真路网双等时圈与黄金交集可视化</strong>：摒弃失真的直线画圆，基于高德路网批量距离与耗时矩阵动态拟合 20 方位非对称真实等时圈，在前端利用空间几何引擎实时求解并高亮渲染<strong>“双人黄金交集居住带”</strong>，并以 <strong>TOD 轨交枢纽锚点优先策略</strong>召回高性价比真实住宅小区。</li>
+<li><strong>纳什均衡五维空间博弈评估体系</strong>：首创引入博弈论“不公平时差惩罚项”，从<strong>通勤总效率、双人公平度、15 分钟生活圈便利度、安静宜居排雷度（180m 高架/快速路噪音检测）、千舆路网抗拥堵度</strong>五个维度对候选小区量化打分。</li>
+<li><strong>自然语言多轮博弈 + 手动 What-if 沙盘 + 高德 App 实地看房闭环</strong>：用户既可用大白话提出个性化协商条件（如*“她睡眠浅怕吵，避开高架 180 米内小区；我改开车多担 10 分钟”*）触发 AI 重排与地图重算，也可拖动权重滑块毫秒级交互模拟，最终通过高德 MCP 一键生成<strong>高德地图专属个人看房行程二维码</strong>与<strong>一键打车看房链接</strong>，打通“线上空间推演 → 线下高德导航实地看房”的完整闭环。</li>
+</ul>
+
+<h3>2.2 系统架构说明</h3>
+<p>系统采用<strong>“三层双擎”全栈轻量化架构</strong>（支持本地零配置一键运行与云端 Serverless 部署）：</p>
+
+<ul>
+<li><strong>交互表现与空间可视化层（一屏三栏 AI 空间驾驶舱）</strong></li>
+<li><strong>底图与空间几何引擎</strong>：采用高德官方 GCJ-02 矢量瓦片与卫星路网混合图层（零坐标偏移，支持暗夜科技沙盘、标准地图、卫星影像一键切换），结合 <code>Turf.js</code> 实时计算双人等时圈精确交集多边形（<code>turf.intersect</code>）及黄金交集面积（$\text{km}^2$）。</li>
+<li><strong>多维态势渲染</strong>：同步渲染双人真实门到门通勤轨迹折线（地铁换乘/驾车路线）、<strong>高德千舆“客流活力 × 高峰车流”25 宫格空间热力图层</strong>、发光评分气泡以及 <code>ECharts</code> 五维博弈对比雷达图。</li>
+<li><strong>可观测性监控台</strong>：内置《高德 MCP / OpenAPI / 千舆底数实时调用监控台》，实时展示每一次 JSON-RPC 与 REST 接口的协议类型、耗时与业务用途。</li>
+</ul>
+
+<ul>
+<li><strong>AI 空间博弈推理层（阿里云百炼 Qwen-Plus + 纳什均衡打分器）</strong></li>
+<li><strong>自然语言空间编译器</strong>：将用户的口语化居住诉求结构化编译为五维权重向量 $\mathbf{w}$、双人通勤忍耐倾斜系数 $\alpha \in [-0.35, 0.35]$、硬性排雷开关（<code>avoidOverpass</code>、最大地铁换乘次数 <code>maxTransfers</code>）以及出行方式变更指令。</li>
+<li><strong>纳什均衡空间效用模型</strong>：</li>
+</ul>
+<div class="formula">\text{Score} = w_1 S_{\text{效率}}(T_A, T_B, \alpha) + w_2 \underbrace{S_{\text{公平}}(|T_A - T_B - \Delta_\alpha|)}_{\text{防失衡纳什惩罚项}} + w_3 S_{\text{15min生活圈}} + w_4 S_{\text{高架防噪}} + w_5 S_{\text{千舆抗堵}} - P_{\text{换乘超限}}</div>
+<ul>
+<li><strong>数据驱动选房诊断生成</strong>：基于实测返回的地铁站口步行米数、换乘线路、商超健身数量、高架距离与千舆畅通率，输出有据可查的选房建议。</li>
+</ul>
+
+<ul>
+<li><strong>高德空间数据与双协议底座层（高德官方 MCP Server + Web 服务 API + 千舆空间底数）</strong></li>
+<li>通过 <strong>Streamable HTTP JSON-RPC 2.0</strong> 直连高德官方 MCP Server（<code>https://mcp.amap.com/mcp</code>），协同调用高德 Web 服务 REST API（含并发信号量限流、TTL 空间缓存与指数退避重试机制），并融合高德千舆居住板块的商圈客流活力指数与高峰车流抗压底数。</li>
+</ul>
+
+<hr/>
+
+<h2>(3) 商业价值：解决谁的什么问题、价值在哪、如何使用、落地计划</h2>
+
+<h3>3.1 目标用户与解决的核心问题</h3>
+<ul>
+<li><strong>C 端租房/买房人群（情侣、新婚夫妻、双职工家庭、合租白领）</strong>：解决异向通勤选址时“找不到折中板块、算不清异构交通时差、踩中高架噪音坑与配套荒漠坑”的决策难题，将平均 2~3 周的盲目线上筛房周期缩短至 <strong>5 分钟精准锁定 Top 3 目标小区</strong>。</li>
+<li><strong>B 端房产经纪平台与长租公寓运营商（如贝壳找房、自如、保利公寓、企业行政安居部门）</strong>：解决传统找房筛选器无法承接复杂多目标自然语言咨询的痛点，大幅提升经纪人带看精准度与签单转化率。</li>
+</ul>
+
+<h3>3.2 核心商业价值</h3>
+<ul>
+<li><strong>决策降本增效</strong>：一次查询自动完成“20×2 方位路网等时探测 + TOD 枢纽召回 + Top 6 小区双向 12 条精确算路 + 150+ 周边配套与高架噪音 POI 扫描 + 区域实时路况采集”，替代数百次手工地图检索。</li>
+<li><strong>高德生态端到端导流闭环</strong>：通过高德 MCP <code>maps_schema_personal_map</code> 与 <code>maps_schema_take_taxi</code>，将 Web 端选房决策结果一键沉淀为高德地图 App 内的个人专属看房地图收藏夹，并直接拉起高德打车前往实地看房，形成<strong>“AI 空间选址 → 高德个人地图留存 → 高德打车/导航履约”</strong>的高商业价值闭环。</li>
+</ul>
+
+<h3>3.3 使用方式</h3>
+<ul>
+<li><strong>设定双人基准</strong>：打开在线链接（或一键点击上海/北京/杭州/深圳经典场景），输入两人办公地点、各自出行方式（地铁/驾车/骑行）及最大容忍分钟数，点击求解；</li>
+<li><strong>可视化对比</strong>：在中央沙盘查看翠绿色黄金交集带、开启千舆客流×车流热力网格，点击任意小区气泡对比蓝/橙双人真实通勤轨迹与右侧五维雷达图；</li>
+<li><strong>多轮 AI 博弈与微调</strong>：在左下对话框输入个性化协商条件（或打开右侧手动调权沙盘拖动滑块），实时观察排名跃迁与高架噪音排雷提示；</li>
+<li><strong>扫码实地看房</strong>：点击“导入高德 App 看房”，手机扫码即可在高德地图 App 中打开包含 Top 3 推荐小区与双人公司的专属看房路线并一键呼叫打车。</li>
+</ul>
+
+<h3>3.4 落地推广计划</h3>
+<ul>
+<li><strong>阶段一（MVP 社区开源与 C 端工具化，1~2 个月）</strong>：上线公网免登录体验版与微信小程序轻享版，面向小红书、豆瓣租房小组、大厂内网安居社区开放“双人通勤幸福感测试”，依靠社交分享裂变积累种子用户。</li>
+<li><strong>阶段二（B 端房产平台 AI 导购插件赋能，3~6 个月）</strong>：封装为标准化 SaaS Widget / API 插件，对接长租公寓平台与房产经纪门店系统，经纪人输入客户夫妻双方工作地与偏好即可一键生成带高德专属二维码的《双人定制选房空间评估报告》。</li>
+<li><strong>阶段三（企业搬迁选址与人才公寓规划拓展，6~12 个月）</strong>：扩展至“多人通勤最优解”，服务企业新办公室选址或产业园人才公寓配套选址，结合高德千舆客流与车流底数输出商业级空间咨询报告。</li>
+</ul>
+
+<hr/>
+
+<h2>(4) 能力清单：使用的高德开放平台能力，逐项列明用途</h2>
+
+<p>本作品严格遵循真实调用原则，深度集成了<strong>高德官方 MCP Server 协议工具、高德 Web 服务开放平台 API、高德地图瓦片渲染服务及高德千舆空间指标底数</strong>，具体清单与业务用途如下表所示：</p>
+
+<table><thead><tr><th>序号</th><th>能力类别</th><th>具体接口 / 工具名称</th><th>在本作品中的核心业务用途</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>高德官方 MCP</strong></td><td><code>tools/list</code> (<code>mcp.amap.com/mcp</code>)</td><td>启动时通过 JSON-RPC 2.0 动态握手探测高德 MCP Server 15 项空间工具清单，并在能力监控台实时呈现连接状态。</td></tr>
+<tr><td>2</td><td><strong>高德官方 MCP</strong></td><td><code>maps_text_search</code></td><td>根据用户输入的公司、写字楼或产业园名称，精准检索目标城市对应的地标 POI 及唯一 <code>poiId</code>。</td></tr>
+<tr><td>3</td><td><strong>高德官方 MCP</strong></td><td><code>maps_geo</code></td><td>对非标准结构化地址进行高德地理编码兜底解析，确保全国任意城市办公地址均可精准映射为 GCJ-02 经纬度。</td></tr>
+<tr><td>4</td><td><strong>高德官方 MCP</strong></td><td><code>maps_around_search</code></td><td>在双人通勤黄金交集走廊及 TOD 地铁枢纽周边，召回真实候选住宅小区 POI 集合。</td></tr>
+<tr><td>5</td><td><strong>高德官方 MCP</strong></td><td><code>maps_weather</code></td><td>实时查询目标城市当日天气、温度与气象状况，在地图底部 HUD 生成“今日实地看房气象提醒”。</td></tr>
+<tr><td>6</td><td><strong>高德官方 MCP</strong></td><td><code>maps_schema_personal_map</code></td><td><strong>核心亮点能力</strong>：将博弈胜出的 Top 3 住宅小区与双人办公点打包生成高德地图专属个人地图 URI（<code>amapuri://workInAmap/...</code>）及手机二维码，扫码直达高德 App 看房。</td></tr>
+<tr><td>7</td><td><strong>高德官方 MCP</strong></td><td><code>maps_schema_take_taxi</code></td><td>生成从当前办公地前往冠军推荐小区的客户端唤起打车 URI，实现“一键高德打车去实地看房”的交易履约闭环。</td></tr>
+<tr><td>8</td><td><strong>高德 Web服务 API</strong></td><td>批量距离与耗时测量 (<code>/v3/distance</code>)</td><td>单次并发测算 20 个方位辐射锚点到双方公司的真实路网通行耗时，构建考虑跨江/环线变形的非对称真实等时圈，并对候选小区池进行高速初筛。</td></tr>
+<tr><td>9</td><td><strong>高德 Web服务 API</strong></td><td>公共交通综合路径规划 (<code>/v3/direction/transit/integrated</code>)</td><td>精算候选小区到办公点的门到门地铁/公交总分钟数、具体换乘线路名称、换乘次数、步行接驳米数，并提取完整地铁公交轨迹折线（<code>polyline</code>）在沙盘渲染。</td></tr>
+<tr><td>10</td><td><strong>高德 Web服务 API</strong></td><td>驾车路径规划 (<code>/v3/direction/driving</code>)</td><td>精算自驾通勤方的门到门驾车耗时、里程、途经红绿灯数量及完整道路行驶轨迹坐标串，支撑“一人地铁 + 一人开车”异构通勤博弈。</td></tr>
+<tr><td>11</td><td><strong>高德 Web服务 API</strong></td><td>骑行路径规划 (<code>/v4/direction/bicycling</code>)</td><td>精算中短途慢行/电动车通勤方的真实骑行耗时、非机动车道里程与轨迹，满足近距职住圈骑行算路需求。</td></tr>
+<tr><td>12</td><td><strong>高德 Web服务 API</strong></td><td>周边多分类 POI 检索 (<code>/v3/place/around</code>)</td><td>① 探测交集带核心地铁站（<code>150500</code>）作为 TOD 选房锚点；② 扫描每个候选小区 680m 生活圈内的最近地铁口距离、商超生鲜（<code>060400/060100</code>）、健身公园（<code>080111/110101</code>）、医疗设施（<code>090100</code>）；③ 识别 180m 内高架/立交/快速路匝道（<code>190302/190308</code>）实现噪音风险自动排雷。</td></tr>
+<tr><td>13</td><td><strong>高德 Web服务 API</strong></td><td>圆形区域交通态势 (<code>/v3/traffic/status/circle</code>)</td><td>实时采集交集居住板块周边 2km 路网的畅通率、缓行率、拥堵率及交通评价描述，作为早晚高峰车流抗拥堵评分的实时动态输入。</td></tr>
+<tr><td>14</td><td><strong>高德 Web服务 API</strong></td><td>输入提示联想 (<code>/v3/assistant/inputtips</code>)</td><td>为左侧双人办公地点输入框提供毫秒级高德 POI 自动补全下拉联想体验。</td></tr>
+<tr><td>15</td><td><strong>高德地图底图 & 千舆底数</strong></td><td>高德 GCJ-02 矢量/卫星路网图层 + 千舆居住板块空间特征层</td><td>零偏移承载双等时圈交集多边形、双人通勤轨迹与高德千舆“商圈客流活力指数 × 早晚高峰车流抗压指数”空间热力网格叠加分析。</td></tr>
+</tbody></table>
+
+</body>
+</html>
